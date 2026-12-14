@@ -4,7 +4,7 @@ define('DB_HOST', '127.0.0.1');
 define('DB_NAME', 'ict_amms');
 define('DB_USER', 'root');
 define('DB_PASS', '');
-define('APP_NAME', 'ICT Asset & Maintenance MIS');
+define('APP_NAME', 'ICT Equipment Allocation and Tracking System');
 define('APP_BASE', '');
 
 function db(): PDO

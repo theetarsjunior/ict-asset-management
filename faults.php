@@ -4,12 +4,21 @@ require_login();
 $pageTitle = 'Fault reports';
 $pdo = db();
 $user = current_user();
+$troubleshooting = null;
+$formAssetId = (int) post('asset_id');
+$formPriority = (string) post('priority', 'medium');
+$formDescription = trim((string) post('description'));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assist'])) {
+    verify_csrf();
+    $troubleshooting = ai_troubleshoot_fault($formDescription);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && post('action') === 'report') {
     verify_csrf();
-    $assetId = (int) post('asset_id');
-    $description = trim((string) post('description'));
-    $priority = (string) post('priority');
+    $assetId = $formAssetId;
+    $description = $formDescription;
+    $priority = $formPriority;
     $pdo->prepare(
         'INSERT INTO fault_reports (asset_id, reported_by, description, priority, status, reported_at)
          VALUES (:asset_id, :reported_by, :description, :priority, \'open\', NOW())'
@@ -66,19 +75,31 @@ include __DIR__ . '/includes/header.php';
                 <div class="mb-2"><label class="form-label">Equipment</label>
                     <select class="form-select" name="asset_id" required>
                         <?php foreach ($assets as $row): ?>
-                            <option value="<?= (int)$row['asset_id'] ?>"><?= e($row['asset_tag'] . ' — ' . $row['name']) ?></option>
+                            <option value="<?= (int)$row['asset_id'] ?>" <?= $formAssetId === (int) $row['asset_id'] ? 'selected' : '' ?>><?= e($row['asset_tag'] . ' — ' . $row['name']) ?></option>
                         <?php endforeach; ?>
                     </select></div>
                 <div class="mb-2"><label class="form-label">Priority</label>
                     <select class="form-select" name="priority">
                         <?php foreach (['low','medium','high','critical'] as $p): ?>
-                            <option value="<?= $p ?>" <?= $p==='medium'?'selected':'' ?>><?= e($p) ?></option>
+                            <option value="<?= $p ?>" <?= $formPriority === $p ? 'selected' : '' ?>><?= e($p) ?></option>
                         <?php endforeach; ?>
                     </select></div>
-                <div class="mb-3"><label class="form-label">Description</label>
-                    <textarea class="form-control" name="description" rows="4" required></textarea></div>
-                <button class="btn btn-danger">Submit report</button>
+                <div class="mb-3"><label class="form-label">Describe the problem</label>
+                    <textarea class="form-control" name="description" rows="4" required><?= e($formDescription) ?></textarea></div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary" name="assist" value="1">Get troubleshooting help</button>
+                    <button class="btn btn-danger">Submit report</button>
+                </div>
             </form>
+            <?php if ($troubleshooting): ?>
+                <div class="alert alert-info mt-3 mb-0" role="status">
+                    <strong>Suggested category: <?= e($troubleshooting['category']) ?></strong>
+                    <div class="small mb-2"><?= e($troubleshooting['reason']) ?></div>
+                    <p class="small fw-semibold mb-1">Checks to try</p>
+                    <ul class="small mb-2"><?php foreach ($troubleshooting['checks'] as $check): ?><li><?= e($check) ?></li><?php endforeach; ?></ul>
+                    <div class="small">These suggestions are automated and may not identify the cause. Stop if anything seems unsafe and contact ICT; submit a report if the problem continues.</div>
+                </div>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
@@ -87,12 +108,14 @@ include __DIR__ . '/includes/header.php';
             <h5>Fault list</h5>
             <div class="table-responsive">
                 <table class="table table-sm">
-                    <thead><tr><th>Asset</th><th>Priority</th><th>Status</th><th>Reporter</th><th>Date</th></tr></thead>
+                    <thead><tr><th>Asset</th><th>AI category</th><th>Priority</th><th>Status</th><th>Reporter</th><th>Date</th></tr></thead>
                     <tbody>
                     <?php foreach ($faults as $row): ?>
+                        <?php $classification = ai_classify_fault($row['description']); ?>
                         <tr>
                             <td><a href="fault-view.php?id=<?= (int)$row['fault_id'] ?>"><?= e($row['asset_tag']) ?></a>
                                 <div class="small text-muted"><?= e($row['name']) ?></div></td>
+                            <td><span class="fw-semibold"><?= e($classification['category']) ?></span><div class="small text-muted"><?= e($classification['confidence']) ?></div></td>
                             <td><?= status_badge($row['priority']) ?></td>
                             <td><?= status_badge($row['status']) ?></td>
                             <td><?= e($row['reporter']) ?></td>

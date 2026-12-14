@@ -159,3 +159,90 @@ function asset_qr_url(string $assetTag): string
     $data = urlencode($assetTag);
     return 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' . $data;
 }
+
+function ai_classify_fault(string $description): array
+{
+    $rules = [
+        'Power' => ['power', 'battery', 'charging', 'charger', 'shutdown', 'boot'],
+        'Network' => ['network', 'internet', 'wifi', 'wi-fi', 'connection', 'disconnect', 'ethernet'],
+        'Printing' => ['printer', 'printing', 'paper jam', 'toner', 'ink', 'faded print'],
+        'Display' => ['screen', 'display', 'monitor', 'projector', 'flicker', 'no image'],
+        'Performance / storage' => ['slow', 'freeze', 'freezing', 'disk', 'storage', 'memory', 'overheat'],
+        'Software' => ['software', 'application', 'app', 'error', 'crash', 'login', 'password'],
+        'Hardware' => ['keyboard', 'mouse', 'port', 'fan', 'broken', 'damaged', 'noisy'],
+    ];
+    $text = strtolower($description);
+    $bestCategory = 'Needs review';
+    $bestMatches = [];
+
+    foreach ($rules as $category => $terms) {
+        $matches = [];
+        foreach ($terms as $term) {
+            if (str_contains($text, $term)) {
+                $matches[] = $term;
+            }
+        }
+        if (count($matches) > count($bestMatches)) {
+            $bestCategory = $category;
+            $bestMatches = $matches;
+        }
+    }
+
+    if ($bestMatches) {
+        return [
+            'category' => $bestCategory,
+            'confidence' => 'Suggested',
+            'reason' => 'Matched report wording: ' . implode(', ', $bestMatches),
+        ];
+    }
+
+    return [
+        'category' => 'Needs review',
+        'confidence' => 'Unclassified',
+        'reason' => 'No known fault terms matched; technician review recommended.',
+    ];
+}
+
+function ai_troubleshoot_fault(string $description): array
+{
+    $classification = ai_classify_fault($description);
+    $checks = [
+        'Power' => [
+            'Check that the power cable and charger are firmly connected to the device and a working outlet.',
+            'If the device is unusually hot, smells burnt, or has a damaged battery or cable, stop using it and contact ICT.',
+        ],
+        'Network' => [
+            'Check whether other approved devices can connect to the same network or service.',
+            'Confirm Wi-Fi is enabled or the network cable is seated; note any error message before reporting.',
+        ],
+        'Printing' => [
+            'Check the printer display for an error and confirm paper and toner or ink are available.',
+            'Confirm the correct printer is selected and check whether other users can print.',
+        ],
+        'Display' => [
+            'Check that the display is powered on and its cable is firmly connected at both ends.',
+            'For a projector or external monitor, confirm the correct input/source is selected.',
+        ],
+        'Performance / storage' => [
+            'Save your work, close unused applications, and note whether one application or the whole device is affected.',
+            'If convenient, restart the device after saving your work; do not delete work files to free space.',
+        ],
+        'Software' => [
+            'Record the exact error message and the steps that lead to it; close and reopen the affected application if work is saved.',
+            'For sign-in problems, check the username and contact ICT for password help; never share your password.',
+        ],
+        'Hardware' => [
+            'Check whether the issue is visible damage or limited to an attached keyboard, mouse, or cable.',
+            'Do not open the equipment or attempt internal repairs; stop using it if it is damaged or making unusual noises.',
+        ],
+    ];
+
+    return [
+        'category' => $classification['category'],
+        'reason' => $classification['reason'],
+        'checks' => $checks[$classification['category']] ?? [
+            'Note what you were doing when the issue started and whether it happens every time.',
+            'Record any error message and whether other users or equipment are affected, then submit the report for technician review.',
+        ],
+    ];
+}

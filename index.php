@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="login-card">
     <div class="login-copy">
         <p class="eyebrow">BSc Information Technology project</p>
-        <h1 class="mb-3">ICT Asset and Maintenance Management Information System</h1>
+        <h1 class="mb-3">ICT Equipment Allocation and Tracking System</h1>
         <p>Centralize equipment registration, assignment, fault reporting, technician allocation, preventive maintenance and inventory reporting.</p>
         <ul>
             <li>Role-based access for admin, ICT, technicians, staff and procurement</li>

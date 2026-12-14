@@ -1,4 +1,4 @@
-# ICT Asset and Maintenance Management Information System
+# ICT Equipment Allocation and Tracking System
 
 Web-based system for ICT inventory, equipment allocation, fault reporting, repairs and preventive maintenance.
 
@@ -38,6 +38,10 @@ All seeded accounts use password `Admin@123`.
 - Warranty tracking
 - Dashboard, reports and audit trail
 - Optional QR labels on the asset detail page
+- Explainable AI decision support for allocations, fault classification, maintenance priority, usage, idle assets, repeat faults, redistribution and replacement review
+- Staff can request category-based troubleshooting checks while drafting a fault report
+
+AI recommendations and troubleshooting use transparent, local rules; they are advisory, require staff review, and do not use a trained model or automatically change asset records.
 
 ## Testing notes
 

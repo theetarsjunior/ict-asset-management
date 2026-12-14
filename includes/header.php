@@ -19,7 +19,7 @@ $pageTitle = $pageTitle ?? 'Dashboard';
     <div class="app-main">
         <header class="topbar">
             <div>
-                <p class="eyebrow mb-0">ICT Asset &amp; Maintenance</p>
+                <p class="eyebrow mb-0"><?= e(APP_NAME) ?></p>
                 <h1><?= e($pageTitle) ?></h1>
             </div>
             <div class="topbar-user">

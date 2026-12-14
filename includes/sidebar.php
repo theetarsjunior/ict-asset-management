@@ -13,8 +13,8 @@ function nav_active(string $file): string
     <div class="brand">
         <span class="brand-mark">ICT</span>
         <div>
-            <strong>Asset MIS</strong>
-            <small>Maintenance &amp; Inventory</small>
+            <strong>ICT Equipment</strong>
+            <small>Allocation and Tracking System</small>
         </div>
     </div>
     <nav class="side-nav">
@@ -27,6 +27,10 @@ function nav_active(string $file): string
         <?php if (has_role(['administrator', 'ict_manager'])): ?>
             <a class="<?= nav_active('assignments.php') ?>" href="assignments.php"><i class="bi bi-person-badge"></i> Assignments</a>
             <a class="<?= nav_active('transfers.php') ?>" href="transfers.php"><i class="bi bi-arrow-left-right"></i> Transfers</a>
+        <?php endif; ?>
+
+        <?php if (has_role(['administrator', 'ict_manager', 'procurement'])): ?>
+            <a class="<?= nav_active('ai-recommendations.php') ?>" href="ai-recommendations.php"><i class="bi bi-stars"></i> AI recommendations</a>
         <?php endif; ?>
 
         <a class="<?= nav_active('faults.php') ?>" href="faults.php"><i class="bi bi-exclamation-triangle"></i> Fault reports</a>
